@@ -12,7 +12,8 @@ import os
 from pathlib import Path
 
 app = FastAPI(title="Mergington High School API",
-              description="API for viewing and signing up for extracurricular activities")
+              description="API for viewing and signing up for extracurricular activities",
+              debug=True)
 
 # Mount the static files directory
 current_dir = Path(__file__).parent
@@ -46,7 +47,6 @@ activities = {
 def root():
     return RedirectResponse(url="/static/index.html")
 
-
 @app.get("/activities")
 def get_activities():
     return activities
@@ -61,6 +61,10 @@ def signup_for_activity(activity_name: str, email: str):
 
     # Get the specific activity
     activity = activities[activity_name]
+
+    # Check if email already registered
+    if email in activity["participants"]:
+        raise HTTPException(status_code=400, detail=f"{email} is already registered for {activity_name}")
 
     # Add student
     activity["participants"].append(email)
